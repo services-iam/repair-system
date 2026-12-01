@@ -1491,7 +1491,14 @@
     const job = allAdminJobsData.find(j => j.rowIndex === rowIndex);
     if (!job) return;
 
-    const validJobs = allAdminJobsData.filter(j => j.status !== 'ยกเลิก').sort((a, b) => a.rowIndex - b.rowIndex);
+    const jobMonth = parseJobMonthYear(job.timestamp);
+    const jobMonthKey = jobMonth ? jobMonth.key : null;
+
+    const validJobs = allAdminJobsData.filter(j => {
+      if (j.status === 'ยกเลิก') return false;
+      const m = parseJobMonthYear(j.timestamp);
+      return (m ? m.key : null) === jobMonthKey;
+    }).sort((a, b) => a.rowIndex - b.rowIndex);
     const validIndex = validJobs.findIndex(j => j.rowIndex === rowIndex);
 
     let jobNoFormatted = "ยกเลิก"; 
