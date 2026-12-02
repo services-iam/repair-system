@@ -628,7 +628,7 @@
               <h5 class="fw-bold text-slate-900 mb-0"><i class="fa-solid fa-bullseye text-primary me-1"></i> ระบบประเมินผลตัวชี้วัด (KPI) สายงานช่างโยธา</h5>
               <span class="badge bg-primary-subtle text-primary border border-primary-subtle">QF-MR-10-1 | เป้าหมาย ≥ 80%</span>
             </div>
-            <div class="text-muted small mt-1" id="kpiSubtitle">ประเมินผลความสำเร็จแยก 4 สายงานหลัก (ไฟฟ้า, เครื่องปรับอากาศ, ประปา, อาคารสถานที่) รอบ 6 เดือน</div>
+            <div class="text-muted small mt-1" id="kpiSubtitle">ประเมินผลความสำเร็จแยกตามประเภทงาน (ไฟฟ้า, เครื่องปรับอากาศ, ประปา, อาคารสถานที่, อื่นๆ) รอบ 6 เดือน</div>
           </div>
           <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary btn-sm bg-white" onclick="loadAdminData()"><i class="fa-solid fa-rotate-right me-1"></i> อัปเดตข้อมูล</button>
@@ -654,8 +654,9 @@
             <div class="col-12 col-md-4 col-lg-3">
               <label class="form-label small fw-bold text-slate-700 mb-1" for="kpiOtherModeSelect"><i class="fa-solid fa-layer-group text-primary me-1"></i> การจัดกลุ่มงานหมวด "อื่นๆ"</label>
               <select id="kpiOtherModeSelect" class="form-select form-select-sm" onchange="renderKpiDashboard()">
-                <option value="include_bldg">รวมหมวด "อื่นๆ" ในสายอาคารสถานที่ (ครบ 100%)</option>
-                <option value="exclude">แยกเฉพาะ 4 สายงานหลัก (ตัด "อื่นๆ" ออก)</option>
+                <option value="separate" selected>แสดงแยกหมวด "อื่นๆ" เป็นแท่งที่ 5 (ครบ 100%)</option>
+                <option value="include_bldg">รวมหมวด "อื่นๆ" ในสายอาคารสถานที่ (4 สายงาน)</option>
+                <option value="exclude">ตัดหมวด "อื่นๆ" ออก (เฉพาะ 4 สายงานหลัก)</option>
               </select>
             </div>
             <div class="col-12 col-lg-3">
@@ -673,7 +674,7 @@
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="kpi-card hero-pass" id="kpiHeroCard">
               <div class="d-flex justify-content-between align-items-start gap-2">
-                <span class="small fw-semibold text-slate-600">ผลสัมฤทธิ์ KPI รวม 4 สายงาน</span>
+                <span class="small fw-semibold text-slate-600" id="kpiHeroTitle">ผลสัมฤทธิ์ KPI รวมทุกประเภทงาน</span>
                 <span class="badge rounded-pill" id="kpiOverallBadge">ผ่านเกณฑ์</span>
               </div>
               <div class="kpi-num kpi-big text-success" id="kpiOverallPct">0.0%</div>
@@ -724,7 +725,7 @@
           <div class="col-12 col-lg-7">
             <div class="kpi-card">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <h6 class="fw-bold text-slate-800 mb-0">ร้อยละความสำเร็จแยกตาม 4 สายงาน (เทียบเป้าหมาย 80%)</h6>
+                <h6 class="fw-bold text-slate-800 mb-0" id="kpiBarChartTitle">ร้อยละความสำเร็จแยกตามประเภทงาน (เทียบเป้าหมาย 80%)</h6>
               </div>
               <p class="small text-muted mb-3">เส้นประสีแดงแสดงเกณฑ์เป้าหมายขั้นต่ำ 80.0% ตามแบบฟอร์ม QF-MR-10-1</p>
               <div class="kpi-chart-box">
@@ -743,11 +744,11 @@
           </div>
         </div>
 
-        <!-- Row 3: 4-Stream Summary Table -->
+        <!-- Row 3: Stream Summary Table -->
         <div class="kpi-card mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-              <h6 class="fw-bold text-slate-800 mb-0">ตารางสรุปผลการดำเนินงานแยก 4 สายงานหลัก (สำหรับแนบ QF-MR-10-1)</h6>
+              <h6 class="fw-bold text-slate-800 mb-0" id="kpiSummaryTableTitle">ตารางสรุปผลการดำเนินงานแยกตามประเภทงาน (สำหรับแนบ QF-MR-10-1)</h6>
               <div class="small text-muted" id="kpiTableCaption"></div>
             </div>
             <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" id="kpiOtherCategoryNote" style="display:none;"></span>
@@ -756,7 +757,7 @@
             <table class="kpi-table">
               <thead>
                 <tr>
-                  <th style="text-align:left;">สายงานช่างโยธา</th>
+                  <th style="text-align:left;">ประเภทงาน / สายงานช่างโยธา</th>
                   <th style="text-align:right;">ใบแจ้งซ่อมทั้งหมด</th>
                   <th style="text-align:right;">ซ่อมเสร็จ (หน้างาน)</th>
                   <th style="text-align:right;">รอจัดซื้อ / ส่งต่อ</th>
@@ -792,7 +793,7 @@
               <thead class="table-light sticky-top">
                 <tr>
                   <th>วันที่รับแจ้ง</th>
-                  <th>สายงาน</th>
+                  <th>สายงาน / ประเภท</th>
                   <th>สถานที่</th>
                   <th>อาการชำรุด</th>
                   <th>สถานะในระบบ</th>
@@ -1717,12 +1718,13 @@
   }
 
   // ===================== 🎯 KPI EVALUATION MODULE (QF-MR-10-1) =====================
-  const KPI_STREAMS = [
+  const KPI_BASE_STREAMS = [
     { key: 'elec',  label: 'งานสายไฟฟ้า',            shortLabel: 'ไฟฟ้า' },
     { key: 'hvac',  label: 'งานสายเครื่องปรับอากาศ', shortLabel: 'เครื่องปรับอากาศ' },
     { key: 'plumb', label: 'งานสายประปา',            shortLabel: 'ประปา' },
     { key: 'bldg',  label: 'งานสายอาคารสถานที่',     shortLabel: 'อาคารสถานที่' }
   ];
+  const KPI_OTHER_STREAM = { key: 'other', label: 'งานอื่นๆ (เบ็ดเตล็ด)', shortLabel: 'อื่นๆ' };
   const KPI_SHORT_MONTHS = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const kpiState = {
     viewActive: false,
@@ -1870,6 +1872,7 @@
     if (t === 'งานเครื่องปรับอากาศ') return { key: 'hvac', isOther: false };
     if (t === 'งานประปา/ห้องน้ำ' || t === 'งานประปา') return { key: 'plumb', isOther: false };
     if (t === 'งานอาคาร/อาคารสถานที่' || t === 'งานอาคารสถานที่') return { key: 'bldg', isOther: false };
+    if (otherMode === 'separate') return { key: 'other', isOther: true };
     if (otherMode === 'include_bldg') return { key: 'bldg', isOther: true };
     return { key: null, isOther: true };
   }
@@ -1933,9 +1936,25 @@
       const yScale = chart.scales.y;
       const xScale = chart.scales.x;
       if (!yScale || !xScale) return;
-      const yPos = yScale.getPixelForValue(80);
       const ctx = chart.ctx;
       ctx.save();
+
+      // วาดตัวเลข % บนหัวแท่งกราฟแต่ละแท่ง
+      const meta = chart.getDatasetMeta(0);
+      if (meta && meta.data) {
+        ctx.font = '700 11.5px Inter, "Noto Sans Thai", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        meta.data.forEach((bar, i) => {
+          const val = Number(chart.data.datasets[0].data[i] || 0);
+          const color = chart.data.datasets[0].backgroundColor[i];
+          ctx.fillStyle = (color === '#CBD5E1') ? '#64748B' : '#0F172A';
+          ctx.fillText(val.toFixed(1) + '%', bar.x, bar.y - 5);
+        });
+      }
+
+      // วาดเส้นประเป้าหมาย 80%
+      const yPos = yScale.getPixelForValue(80);
       ctx.beginPath();
       ctx.setLineDash([6, 4]);
       ctx.lineWidth = 2;
@@ -1948,6 +1967,7 @@
       ctx.fillStyle = '#DC2626';
       ctx.font = '600 11px "Noto Sans Thai", Inter, sans-serif';
       ctx.textAlign = 'right';
+      ctx.textBaseline = 'alphabetic';
       ctx.fillText('เป้าหมาย 80%', xScale.right - 4, yPos - 6);
       ctx.restore();
     }
@@ -1960,11 +1980,15 @@
     const roundKey = sel.value;
     const meta = kpiRoundMeta(roundKey);
     const criteria = document.getElementById('kpiCriteriaSelect').value; // 'qf' | 'strict'
-    const otherMode = document.getElementById('kpiOtherModeSelect') ? document.getElementById('kpiOtherModeSelect').value : 'include_bldg';
+    const otherMode = document.getElementById('kpiOtherModeSelect') ? document.getElementById('kpiOtherModeSelect').value : 'separate';
     const useCutOff = document.getElementById('kpiCutoffSwitch').checked;
 
+    const activeStreams = (otherMode === 'separate')
+      ? [...KPI_BASE_STREAMS, KPI_OTHER_STREAM]
+      : [...KPI_BASE_STREAMS];
+
     const streamStats = {};
-    KPI_STREAMS.forEach(s => {
+    activeStreams.forEach(s => {
       streamStats[s.key] = { key: s.key, label: s.label, shortLabel: s.shortLabel, done: 0, procure: 0, pending: 0, total: 0, completed: 0, rate: 0, passed: true };
     });
 
@@ -2021,7 +2045,7 @@
           carriedOutCount++;
           drillJobs.push({
             job: job,
-            streamLabel: streamStats[mapped.key].label + (mapped.isOther ? ' (หมวดอื่นๆ)' : ''),
+            streamLabel: streamStats[mapped.key].label + (mapped.isOther && otherMode === 'include_bldg' ? ' (หมวดอื่นๆ)' : ''),
             statusType: 'carryover',
             isOther: mapped.isOther,
             kpiOutcomeText: 'ยกยอดไปรอบถัดไป (แจ้งช่วง 7 วันทำการสุดท้าย)',
@@ -2077,7 +2101,7 @@
 
       drillJobs.push({
         job: job,
-        streamLabel: st.label + (mapped.isOther ? ' (หมวดอื่นๆ)' : ''),
+        streamLabel: st.label + (mapped.isOther && otherMode === 'include_bldg' ? ' (หมวดอื่นๆ)' : ''),
         statusType: statusType,
         isOther: mapped.isOther,
         kpiOutcomeText: kpiOutcomeText,
@@ -2087,7 +2111,7 @@
 
     // คำนวณ % รายสายงาน และภาพรวม
     let grandTotal = 0, grandDone = 0, grandProcure = 0, grandPending = 0, grandCompleted = 0;
-    KPI_STREAMS.forEach(s => {
+    activeStreams.forEach(s => {
       const st = streamStats[s.key];
       st.completed = st.done + (criteria === 'qf' ? st.procure : 0);
       st.rate = st.total > 0 ? (st.completed / st.total) * 100 : 0;
@@ -2102,9 +2126,11 @@
 
     const grandRate = grandTotal > 0 ? (grandCompleted / grandTotal) * 100 : 0;
     const grandPassed = grandTotal > 0 ? grandRate >= 80 : true;
+    const scopeLabel = otherMode === 'separate' ? 'รวมทุกประเภทงาน' : 'รวม 4 สายงานหลัก';
 
-    // อัปเดต UI Cards
+    // อัปเดต UI Cards & Headings
     document.getElementById('kpiSubtitle').textContent = `งวดประเมินผล: ${meta.label} | เกณฑ์เป้าหมาย: ≥ 80.0%`;
+    document.getElementById('kpiHeroTitle').textContent = `ผลสัมฤทธิ์ KPI (${scopeLabel})`;
     document.getElementById('kpiTableCaption').textContent = `${meta.label} (${criteria === 'qf' ? 'นับรวมซ่อมเสร็จ + รอจัดซื้อ/ส่งต่อ' : 'นับเฉพาะซ่อมหน้างานเสร็จ 100%'})`;
 
     const heroCard = document.getElementById('kpiHeroCard');
@@ -2137,7 +2163,7 @@
       overallBar.style.background = '#EF4444';
     }
 
-    document.getElementById('kpiOverallDetail').textContent = `สำเร็จ ${grandCompleted} จากทั้งหมด ${grandTotal} งาน (รวม 4 สายงาน)`;
+    document.getElementById('kpiOverallDetail').textContent = `สำเร็จ ${grandCompleted} จากทั้งหมด ${grandTotal} งาน (${scopeLabel})`;
     document.getElementById('kpiDoneCount').textContent = grandDone;
     document.getElementById('kpiDoneShare').textContent = `${(grandTotal > 0 ? (grandDone / grandTotal) * 100 : 0).toFixed(1)}%`;
 
@@ -2156,16 +2182,20 @@
     if (otherPill) otherPill.textContent = `หมวด "อื่นๆ" (${otherCategoryCount})`;
     if (otherCategoryCount > 0) {
       otherNote.style.display = 'inline-block';
-      otherNote.textContent = otherMode === 'include_bldg'
-        ? `* รวมงานหมวด "อื่นๆ" จำนวน ${otherCategoryCount} งาน ไว้ในงานสายอาคารสถานที่แล้ว`
-        : `* ตัดงานหมวด "อื่นๆ" จำนวน ${otherCategoryCount} งาน ออกจากตารางนี้`;
+      if (otherMode === 'separate') {
+        otherNote.textContent = `* แสดงงานหมวด "อื่นๆ" แยกเป็นรายการที่ 5 จำนวน ${otherCategoryCount} งาน`;
+      } else if (otherMode === 'include_bldg') {
+        otherNote.textContent = `* รวมงานหมวด "อื่นๆ" จำนวน ${otherCategoryCount} งาน ไว้ในงานสายอาคารสถานที่แล้ว`;
+      } else {
+        otherNote.textContent = `* ตัดงานหมวด "อื่นๆ" จำนวน ${otherCategoryCount} งาน ออกจากตารางนี้`;
+      }
     } else {
       otherNote.style.display = 'none';
     }
 
-    // ตารางสรุป 4 สายงาน
+    // ตารางสรุปผล
     let tableHtml = '';
-    KPI_STREAMS.forEach(s => {
+    activeStreams.forEach(s => {
       const st = streamStats[s.key];
       const barColor = st.total === 0 ? '#94a3b8' : (st.passed ? '#10B981' : '#EF4444');
       const statusBadge = st.total === 0
@@ -2204,7 +2234,7 @@
 
     tableHtml += `
       <tr class="kpi-total-row">
-        <th scope="row" style="text-align:left; font-family:'Noto Sans Thai','Sarabun',sans-serif;">รวมทั้งหมด (ภาพรวม 4 สายงาน)</th>
+        <th scope="row" style="text-align:left; font-family:'Noto Sans Thai','Sarabun',sans-serif;">รวมทั้งหมด (${scopeLabel})</th>
         <td style="text-align:right;">${grandTotal}</td>
         <td style="text-align:right;">${grandDone}</td>
         <td style="text-align:right;">${grandProcure}</td>
@@ -2225,7 +2255,7 @@
     document.getElementById('kpiSummaryTableBody').innerHTML = tableHtml;
 
     const computed = {
-      meta, criteria, otherMode, useCutOff, streamStats, monthlyStats, drillJobs,
+      meta, criteria, otherMode, useCutOff, activeStreams, scopeLabel, streamStats, monthlyStats, drillJobs,
       grandTotal, grandDone, grandProcure, grandPending, grandCompleted, grandRate, grandPassed,
       carriedOutCount, carriedInCount, otherCategoryCount
     };
@@ -2241,9 +2271,9 @@
     const trendCanvas = document.getElementById('kpiMonthlyTrendChart');
     if (!barCanvas || !trendCanvas) return;
 
-    const streamLabels = KPI_STREAMS.map(s => s.shortLabel);
-    const streamRates = KPI_STREAMS.map(s => Number(computed.streamStats[s.key].rate.toFixed(1)));
-    const streamColors = KPI_STREAMS.map(s => {
+    const streamLabels = computed.activeStreams.map(s => s.shortLabel);
+    const streamRates = computed.activeStreams.map(s => Number(computed.streamStats[s.key].rate.toFixed(1)));
+    const streamColors = computed.activeStreams.map(s => {
       const st = computed.streamStats[s.key];
       if (st.total === 0) return '#CBD5E1';
       return st.passed ? '#10B981' : '#EF4444';
@@ -2259,22 +2289,23 @@
           data: streamRates,
           backgroundColor: streamColors,
           borderRadius: 6,
-          maxBarThickness: 54
+          maxBarThickness: 50
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 22 } },
         scales: {
           y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#EEF2F6' } },
-          x: { grid: { display: false } }
+          x: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 12 } } }
         },
         plugins: {
           legend: { display: false },
           tooltip: {
             callbacks: {
               label: ctx => {
-                const sKey = KPI_STREAMS[ctx.dataIndex].key;
+                const sKey = computed.activeStreams[ctx.dataIndex].key;
                 const st = computed.streamStats[sKey];
                 return ` ความสำเร็จ: ${st.rate.toFixed(1)}% (${st.completed}/${st.total} งาน)`;
               }
@@ -2383,7 +2414,7 @@
     document.getElementById('printKpiDate').textContent = printDateStr;
 
     let rowsHtml = '';
-    KPI_STREAMS.forEach((s, idx) => {
+    c.activeStreams.forEach((s, idx) => {
       const st = c.streamStats[s.key];
       const resTxt = st.total === 0 ? 'ไม่มีงานในรอบ' : (st.passed ? 'ผ่านเกณฑ์ (≥ 80%)' : 'ต่ำกว่าเกณฑ์ (< 80%)');
       rowsHtml += `
@@ -2404,7 +2435,7 @@
     const overallTxt = c.grandTotal === 0 ? '-' : (c.grandPassed ? 'ผ่านเกณฑ์ (≥ 80%)' : 'ไม่ผ่านเกณฑ์ (< 80%)');
     rowsHtml += `
       <tr class="kpi-print-total">
-        <td colspan="2" style="text-align:center;">รวมทั้งหมด (ภาพรวม 4 สายงาน)</td>
+        <td colspan="2" style="text-align:center;">รวมทั้งหมด (${c.scopeLabel})</td>
         <td style="text-align:center;">${c.grandTotal}</td>
         <td style="text-align:center;">${c.grandDone}</td>
         <td style="text-align:center;">${c.grandProcure}</td>
@@ -2418,9 +2449,13 @@
 
     const noteEl = document.getElementById('printKpiFootnote');
     if (c.otherCategoryCount > 0) {
-      noteEl.textContent = c.otherMode === 'include_bldg'
-        ? `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และรวมงานหมวด "อื่นๆ" จำนวน ${c.otherCategoryCount} งาน ไว้ในสายอาคารสถานที่แล้ว)`
-        : `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และไม่รวมงานหมวด "อื่นๆ" จำนวน ${c.otherCategoryCount} งาน)`;
+      if (c.otherMode === 'separate') {
+        noteEl.textContent = `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และแสดงงานหมวด "อื่นๆ" แยกเป็นรายการที่ 5 จำนวน ${c.otherCategoryCount} งาน)`;
+      } else if (c.otherMode === 'include_bldg') {
+        noteEl.textContent = `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และรวมงานหมวด "อื่นๆ" จำนวน ${c.otherCategoryCount} งาน ไว้ในสายอาคารสถานที่แล้ว)`;
+      } else {
+        noteEl.textContent = `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และไม่รวมงานหมวด "อื่นๆ" จำนวน ${c.otherCategoryCount} งาน)`;
+      }
     } else {
       noteEl.textContent = `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก)`;
     }
@@ -2557,7 +2592,7 @@
       <thead>
         <tr>
           <th style="width: 7%;">ลำดับ</th>
-          <th style="width: 23%;">สายงาน</th>
+          <th style="width: 23%;">ประเภทงาน / สายงาน</th>
           <th style="width: 10%;">แจ้งซ่อมทั้งหมด</th>
           <th style="width: 10%;">ซ่อมเสร็จ (หน้างาน)</th>
           <th style="width: 11%;">รอจัดซื้อ / ส่งต่อ</th>
