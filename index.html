@@ -640,23 +640,30 @@
         <!-- Filter Bar -->
         <div class="bg-white border rounded-3 p-3 mb-4">
           <div class="row g-3 align-items-end">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-4 col-lg-3">
               <label class="form-label small fw-bold text-slate-700 mb-1" for="kpiRoundSelect"><i class="fa-regular fa-calendar-check text-primary me-1"></i> รอบการประเมินผล (6 เดือน)</label>
               <select id="kpiRoundSelect" class="form-select form-select-sm" onchange="renderKpiDashboard()"></select>
             </div>
-            <div class="col-12 col-md-4">
-              <label class="form-label small fw-bold text-slate-700 mb-1" for="kpiCriteriaSelect"><i class="fa-solid fa-scale-balanced text-primary me-1"></i> เกณฑ์การนับสถานะ "ดำเนินการแล้วเสร็จ"</label>
+            <div class="col-12 col-md-4 col-lg-3">
+              <label class="form-label small fw-bold text-slate-700 mb-1" for="kpiCriteriaSelect"><i class="fa-solid fa-scale-balanced text-primary me-1"></i> เกณฑ์นับ "ดำเนินการแล้วเสร็จ"</label>
               <select id="kpiCriteriaSelect" class="form-select form-select-sm" onchange="renderKpiDashboard()">
-                <option value="qf">ตามแผน QF-MR-10-1 (ซ่อมเสร็จ + รอจัดซื้อ/ส่งต่อแล้ว)</option>
+                <option value="qf">ตามแผน QF-MR-10-1 (ซ่อมเสร็จ + รอจัดซื้อ/ส่งต่อ)</option>
                 <option value="strict">เฉพาะซ่อมหน้างานเสร็จ 100% (ไม่รวมรอจัดซื้อ)</option>
               </select>
             </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-4 col-lg-3">
+              <label class="form-label small fw-bold text-slate-700 mb-1" for="kpiOtherModeSelect"><i class="fa-solid fa-layer-group text-primary me-1"></i> การจัดกลุ่มงานหมวด "อื่นๆ"</label>
+              <select id="kpiOtherModeSelect" class="form-select form-select-sm" onchange="renderKpiDashboard()">
+                <option value="include_bldg">รวมหมวด "อื่นๆ" ในสายอาคารสถานที่ (ครบ 100%)</option>
+                <option value="exclude">แยกเฉพาะ 4 สายงานหลัก (ตัด "อื่นๆ" ออก)</option>
+              </select>
+            </div>
+            <div class="col-12 col-lg-3">
               <div class="form-check form-switch mb-1">
                 <input class="form-check-input" type="checkbox" role="switch" id="kpiCutoffSwitch" checked onchange="renderKpiDashboard()">
-                <label class="form-check-label small fw-semibold text-slate-700" for="kpiCutoffSwitch">ใช้กติกายกยอด 7 วันทำการสุดท้ายของรอบ</label>
+                <label class="form-check-label small fw-semibold text-slate-700" for="kpiCutoffSwitch">ยกยอด 7 วันทำการสุดท้าย</label>
               </div>
-              <div class="text-muted" style="font-size: 0.76rem;" id="kpiCutoffNote">งานค้างช่วง 7 วันทำการสุดท้ายของ มี.ค./ก.ย. จะยกยอดไปรอบถัดไป</div>
+              <div class="text-muted" style="font-size: 0.74rem;" id="kpiCutoffNote">งานค้าง 7 วันทำการสุดท้ายของ มี.ค./ก.ย. ยกยอดไปรอบถัดไป</div>
             </div>
           </div>
         </div>
@@ -743,7 +750,7 @@
               <h6 class="fw-bold text-slate-800 mb-0">ตารางสรุปผลการดำเนินงานแยก 4 สายงานหลัก (สำหรับแนบ QF-MR-10-1)</h6>
               <div class="small text-muted" id="kpiTableCaption"></div>
             </div>
-            <span class="badge bg-light text-dark border" id="kpiOtherCategoryNote" style="display:none;"></span>
+            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" id="kpiOtherCategoryNote" style="display:none;"></span>
           </div>
           <div class="table-responsive">
             <table class="kpi-table">
@@ -769,13 +776,14 @@
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h6 class="fw-bold text-slate-800 mb-0">รายการตรวจสอบงานในรอบประเมินผล (Drill-down)</h6>
-              <div class="small text-muted">คลิกตัวกรองเพื่อตรวจสอบรายการงานคงค้าง งานรอจัดซื้อ หรือรายการที่ยกยอดปลายงวด</div>
+              <div class="small text-muted">คลิกตัวกรองเพื่อตรวจสอบรายการงานคงค้าง งานรอจัดซื้อ หมวดอื่นๆ หรือรายการที่ยกยอดปลายงวด</div>
             </div>
             <div class="d-flex flex-wrap gap-1" id="kpiDrillFilterBar">
               <button type="button" class="kpi-filter-pill active" data-filter="all" onclick="setKpiDrillFilter('all')">ทั้งหมดในรอบ</button>
               <button type="button" class="kpi-filter-pill" data-filter="pending" onclick="setKpiDrillFilter('pending')">คงค้าง (รอดำเนินการ)</button>
               <button type="button" class="kpi-filter-pill" data-filter="procure" onclick="setKpiDrillFilter('procure')">รอจัดซื้อ / ส่งต่อ</button>
               <button type="button" class="kpi-filter-pill" data-filter="done" onclick="setKpiDrillFilter('done')">ซ่อมเสร็จสิ้น</button>
+              <button type="button" class="kpi-filter-pill" data-filter="other" onclick="setKpiDrillFilter('other')" id="kpiDrillOtherPill">หมวด "อื่นๆ" (0)</button>
               <button type="button" class="kpi-filter-pill" data-filter="carryover" onclick="setKpiDrillFilter('carryover')">ยกยอดไปรอบถัดไป</button>
             </div>
           </div>
@@ -823,7 +831,6 @@
   async function api(action, payload = {}) {
     const res = await fetch(API_URL, {
       method: 'POST',
-      // ต้องเป็น text/plain เพื่อเลี่ยง CORS preflight (Apps Script ไม่รองรับ OPTIONS)
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(Object.assign({ action: action }, payload))
     });
@@ -880,7 +887,6 @@
     setInterval(() => autoRefresh(STALE_AFTER_MS), REFRESH_INTERVAL_MS);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) autoRefresh(STALE_AFTER_MS); });
 
-    // จดจำว่าแถวในตารางเจ้าหน้าที่ถูกแก้ไขแต่ยังไม่บันทึก
     const adminDashEl = document.getElementById('adminDashboard');
     if (adminDashEl) {
       const markDirty = (ev) => { if (ev.target && /^(status_|remarkSelect_|remarkCustom_|remarkDate_)/.test(ev.target.id || '')) adminDirty = true; };
@@ -960,7 +966,6 @@
     return dept;
   }
 
-    // ===== ย่อรูปก่อนส่ง (ข้อ 4) =====
   function compressImage(file, maxSize, quality, cb) {
     const reader = new FileReader();
     reader.onload = e => {
@@ -1859,13 +1864,14 @@
     return parsedDate.day >= cutOffDay;
   }
 
-  function kpiMapStream(repairType) {
+  function kpiMapStream(repairType, otherMode) {
     const t = String(repairType || '').trim();
-    if (t === 'งานไฟฟ้า') return 'elec';
-    if (t === 'งานเครื่องปรับอากาศ') return 'hvac';
-    if (t === 'งานประปา/ห้องน้ำ' || t === 'งานประปา') return 'plumb';
-    if (t === 'งานอาคาร/อาคารสถานที่' || t === 'งานอาคารสถานที่') return 'bldg';
-    return null;
+    if (t === 'งานไฟฟ้า') return { key: 'elec', isOther: false };
+    if (t === 'งานเครื่องปรับอากาศ') return { key: 'hvac', isOther: false };
+    if (t === 'งานประปา/ห้องน้ำ' || t === 'งานประปา') return { key: 'plumb', isOther: false };
+    if (t === 'งานอาคาร/อาคารสถานที่' || t === 'งานอาคารสถานที่') return { key: 'bldg', isOther: false };
+    if (otherMode === 'include_bldg') return { key: 'bldg', isOther: true };
+    return { key: null, isOther: true };
   }
 
   function kpiClassifyStatus(status) {
@@ -1954,9 +1960,9 @@
     const roundKey = sel.value;
     const meta = kpiRoundMeta(roundKey);
     const criteria = document.getElementById('kpiCriteriaSelect').value; // 'qf' | 'strict'
+    const otherMode = document.getElementById('kpiOtherModeSelect') ? document.getElementById('kpiOtherModeSelect').value : 'include_bldg';
     const useCutOff = document.getElementById('kpiCutoffSwitch').checked;
 
-    // เตรียมโครงสร้างผลลัพธ์แยก 4 สายงาน และ 6 เดือน
     const streamStats = {};
     KPI_STREAMS.forEach(s => {
       streamStats[s.key] = { key: s.key, label: s.label, shortLabel: s.shortLabel, done: 0, procure: 0, pending: 0, total: 0, completed: 0, rate: 0, passed: true };
@@ -2007,16 +2013,17 @@
         }
       }
 
-      const streamKey = kpiMapStream(job.repairType);
+      const mapped = kpiMapStream(job.repairType, otherMode);
 
       // กรณีงานถูกยกยอดออกจากรอบที่เลือกไปรอบถัดไป
       if (origRound.key === roundKey && effectiveRoundKey !== roundKey) {
-        if (streamKey) {
+        if (mapped.key) {
           carriedOutCount++;
           drillJobs.push({
             job: job,
-            streamLabel: streamStats[streamKey].label,
+            streamLabel: streamStats[mapped.key].label + (mapped.isOther ? ' (หมวดอื่นๆ)' : ''),
             statusType: 'carryover',
+            isOther: mapped.isOther,
             kpiOutcomeText: 'ยกยอดไปรอบถัดไป (แจ้งช่วง 7 วันทำการสุดท้าย)',
             kpiBadgeClass: 'bg-secondary-subtle text-secondary border border-secondary-subtle'
           });
@@ -2027,18 +2034,27 @@
       // เฉพาะงานที่อยู่ในรอบประเมินผลนี้
       if (effectiveRoundKey !== roundKey) return;
 
-      if (!streamKey) {
-        otherCategoryCount++;
+      if (mapped.isOther) otherCategoryCount++;
+
+      // กรณีเลือกโหมดตัดหมวด "อื่นๆ" ออกจากการคำนวณ
+      if (!mapped.key) {
+        drillJobs.push({
+          job: job,
+          streamLabel: `หมวดอื่นๆ (${job.repairType || 'ไม่ระบุ'})`,
+          statusType: 'other_excluded',
+          isOther: true,
+          kpiOutcomeText: 'ไม่นำมาคำนวณ (เลือกตัดหมวดอื่นๆ ออก)',
+          kpiBadgeClass: 'bg-light text-muted border'
+        });
         return;
       }
 
       if (origRound.key !== roundKey) carriedInCount++;
 
-      const st = streamStats[streamKey];
+      const st = streamStats[mapped.key];
       st[statusType]++;
       st.total++;
 
-      // บันทึกลงกราฟรายเดือน (ถ้ายกยอดมาจากรอบก่อน ให้ลงเดือนแรกของรอบนี้)
       let mIdx = monthlyStats.findIndex(m => m.yearCE === subDate.yearCE && m.month === subDate.month);
       if (mIdx === -1 && origRound.key !== roundKey) mIdx = 0;
       if (mIdx !== -1) {
@@ -2046,7 +2062,6 @@
         monthlyStats[mIdx].total++;
       }
 
-      const isCountedSuccess = (statusType === 'done') || (criteria === 'qf' && statusType === 'procure');
       let kpiOutcomeText = '';
       let kpiBadgeClass = '';
       if (statusType === 'done') {
@@ -2062,8 +2077,9 @@
 
       drillJobs.push({
         job: job,
-        streamLabel: st.label,
+        streamLabel: st.label + (mapped.isOther ? ' (หมวดอื่นๆ)' : ''),
         statusType: statusType,
+        isOther: mapped.isOther,
         kpiOutcomeText: kpiOutcomeText,
         kpiBadgeClass: kpiBadgeClass
       });
@@ -2136,9 +2152,13 @@
       : 'ปิดใช้งานกติกายกยอด 7 วันทำการ';
 
     const otherNote = document.getElementById('kpiOtherCategoryNote');
+    const otherPill = document.getElementById('kpiDrillOtherPill');
+    if (otherPill) otherPill.textContent = `หมวด "อื่นๆ" (${otherCategoryCount})`;
     if (otherCategoryCount > 0) {
       otherNote.style.display = 'inline-block';
-      otherNote.textContent = `* ไม่รวมงานหมวด "อื่นๆ" จำนวน ${otherCategoryCount} งาน`;
+      otherNote.textContent = otherMode === 'include_bldg'
+        ? `* รวมงานหมวด "อื่นๆ" จำนวน ${otherCategoryCount} งาน ไว้ในงานสายอาคารสถานที่แล้ว`
+        : `* ตัดงานหมวด "อื่นๆ" จำนวน ${otherCategoryCount} งาน ออกจากตารางนี้`;
     } else {
       otherNote.style.display = 'none';
     }
@@ -2205,7 +2225,7 @@
     document.getElementById('kpiSummaryTableBody').innerHTML = tableHtml;
 
     const computed = {
-      meta, criteria, useCutOff, streamStats, monthlyStats, drillJobs,
+      meta, criteria, otherMode, useCutOff, streamStats, monthlyStats, drillJobs,
       grandTotal, grandDone, grandProcure, grandPending, grandCompleted, grandRate, grandPassed,
       carriedOutCount, carriedInCount, otherCategoryCount
     };
@@ -2319,7 +2339,8 @@
     if (!tbody) return;
     const f = kpiState.drillFilter;
     const list = computed.drillJobs.filter(item => {
-      if (f === 'all') return item.statusType !== 'carryover';
+      if (f === 'all') return item.statusType !== 'carryover' && item.statusType !== 'other_excluded';
+      if (f === 'other') return item.isOther === true;
       return item.statusType === f;
     });
 
@@ -2396,9 +2417,13 @@
     document.getElementById('printKpiTableBody').innerHTML = rowsHtml;
 
     const noteEl = document.getElementById('printKpiFootnote');
-    noteEl.textContent = c.otherCategoryCount > 0
-      ? `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และไม่รวมงานหมวด "อื่นๆ" จำนวน ${c.otherCategoryCount} งาน)`
-      : `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก)`;
+    if (c.otherCategoryCount > 0) {
+      noteEl.textContent = c.otherMode === 'include_bldg'
+        ? `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และรวมงานหมวด "อื่นๆ" จำนวน ${c.otherCategoryCount} งาน ไว้ในสายอาคารสถานที่แล้ว)`
+        : `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และไม่รวมงานหมวด "อื่นๆ" จำนวน ${c.otherCategoryCount} งาน)`;
+    } else {
+      noteEl.textContent = `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก)`;
+    }
 
     const reportDiv = document.getElementById('printableKpiReport');
     document.body.classList.add('printing-kpi');
