@@ -786,14 +786,16 @@
 
       if (photoInput && photoInput.files && photoInput.files.length > 0) {
         compressImage(photoInput.files[0], 1280, 0.7, function(dataUrl) {
-       if (!dataUrl) {
-          alert('อ่านไฟล์รูปนี้ไม่ได้ (เช่น ไฟล์ HEIC) กรุณาเลือกรูป JPG/PNG หรือถ่ายใหม่');
-          submitBtn.disabled = false; submitBtn.innerHTML = btnHtml;
-          return;
-        }
-        photoBase64 = dataUrl;
-        sendData();
-      });
+          if (!dataUrl) {
+            alert('อ่านไฟล์รูปนี้ไม่ได้ (เช่น ไฟล์ HEIC) กรุณาเลือกรูป JPG/PNG หรือถ่ายใหม่');
+            submitBtn.disabled = false; submitBtn.innerHTML = btnHtml;
+            return;
+          }
+          photoBase64 = dataUrl;
+          sendData();
+        });
+      } else { sendData(); }
+    });
   }
 
   // ===================== STATUS & DATA PARSING =====================
