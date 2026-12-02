@@ -771,7 +771,8 @@
         };
         api('submitRepairJob', { formData: formData })
             .then(res => {
-              alert((res && res.message) || 'บันทึกข้อมูลเรียบร้อยแล้ว!');
+              alert(((res && res.message) || 'บันทึกข้อมูลเรียบร้อยแล้ว!') +
+              (res && res.photoError ? '\n\n⚠️ ' + res.photoError : ''));
               submitBtn.disabled = false; submitBtn.innerHTML = btnHtml;
               repairForm.reset(); nextStep(1);
               const statusTabBtn = document.getElementById('status-tab');
@@ -785,11 +786,14 @@
 
       if (photoInput && photoInput.files && photoInput.files.length > 0) {
         compressImage(photoInput.files[0], 1280, 0.7, function(dataUrl) {
-          photoBase64 = dataUrl;
-          sendData();
-        });
-      } else { sendData(); }
-    });
+       if (!dataUrl) {
+          alert('อ่านไฟล์รูปนี้ไม่ได้ (เช่น ไฟล์ HEIC) กรุณาเลือกรูป JPG/PNG หรือถ่ายใหม่');
+          submitBtn.disabled = false; submitBtn.innerHTML = btnHtml;
+          return;
+        }
+        photoBase64 = dataUrl;
+        sendData();
+      });
   }
 
   // ===================== STATUS & DATA PARSING =====================
