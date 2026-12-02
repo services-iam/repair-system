@@ -2122,4 +2122,437 @@
     }
 
     document.getElementById('kpiOverallDetail').textContent = `สำเร็จ ${grandCompleted} จากทั้งหมด ${grandTotal} งาน (รวม 4 สายงาน)`;
-    document.getElementById
+    document.getElementById('kpiDoneCount').textContent = grandDone;
+    document.getElementById('kpiDoneShare').textContent = `${(grandTotal > 0 ? (grandDone / grandTotal) * 100 : 0).toFixed(1)}%`;
+
+    document.getElementById('kpiProcureCount').textContent = grandProcure;
+    document.getElementById('kpiProcureShare').textContent = `${(grandTotal > 0 ? (grandProcure / grandTotal) * 100 : 0).toFixed(1)}%`;
+    document.getElementById('kpiProcureHint').textContent = criteria === 'qf' ? 'นับรวมเป็นสำเร็จตามอำนาจหน้าที่' : 'ไม่นับรวมในโหมดเข้มงวด 100%';
+
+    document.getElementById('kpiPendingCount').textContent = grandPending;
+    document.getElementById('kpiPendingShare').textContent = `${(grandTotal > 0 ? (grandPending / grandTotal) * 100 : 0).toFixed(1)}%`;
+    document.getElementById('kpiCarryOverInfo').textContent = useCutOff
+      ? `ยกยอดไปรอบถัดไป: ${carriedOutCount} งาน` + (carriedInCount > 0 ? ` (รับยกยอดมา ${carriedInCount})` : '')
+      : 'ปิดใช้งานกติกายกยอด 7 วันทำการ';
+
+    const otherNote = document.getElementById('kpiOtherCategoryNote');
+    if (otherCategoryCount > 0) {
+      otherNote.style.display = 'inline-block';
+      otherNote.textContent = `* ไม่รวมงานหมวด "อื่นๆ" จำนวน ${otherCategoryCount} งาน`;
+    } else {
+      otherNote.style.display = 'none';
+    }
+
+    // ตารางสรุป 4 สายงาน
+    let tableHtml = '';
+    KPI_STREAMS.forEach(s => {
+      const st = streamStats[s.key];
+      const barColor = st.total === 0 ? '#94a3b8' : (st.passed ? '#10B981' : '#EF4444');
+      const statusBadge = st.total === 0
+        ? '<span class="badge bg-light text-muted border">ไม่มีงานในรอบ</span>'
+        : (st.passed
+            ? '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-check me-1"></i>ผ่านเกณฑ์</span>'
+            : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="fa-solid fa-exclamation me-1"></i>ต่ำกว่า 80%</span>');
+
+      tableHtml += `
+        <tr>
+          <th scope="row" style="text-align:left; font-family:'Noto Sans Thai','Sarabun',sans-serif; color:#0f172a;">${st.label}</th>
+          <td style="text-align:right; font-weight:600;">${st.total}</td>
+          <td style="text-align:right; color:#059669;">${st.done}</td>
+          <td style="text-align:right; color:#0284c7;">${st.procure}</td>
+          <td style="text-align:right; font-weight:700; color:#0f172a;">${st.completed}</td>
+          <td style="text-align:right; color:#d97706;">${st.pending}</td>
+          <td>
+            <div class="kpi-bar-cell">
+              <div class="kpi-bar-bg">
+                <span class="fill" style="width:${Math.min(100, st.rate)}%; background:${barColor};"></span>
+                <span class="mark80" title="เกณฑ์ 80%"></span>
+              </div>
+              <span style="width:3.4rem; text-align:right; font-weight:700; color:${barColor};">${st.total > 0 ? st.rate.toFixed(1) + '%' : '-'}</span>
+            </div>
+          </td>
+          <td style="text-align:center;">${statusBadge}</td>
+        </tr>
+      `;
+    });
+
+    const totalBadge = grandTotal === 0
+      ? '<span class="badge bg-secondary">ไม่มีข้อมูล</span>'
+      : (grandPassed
+          ? '<span class="badge bg-success">ผ่านเกณฑ์ (≥ 80%)</span>'
+          : '<span class="badge bg-danger">ไม่ผ่านเกณฑ์ (< 80%)</span>');
+
+    tableHtml += `
+      <tr class="kpi-total-row">
+        <th scope="row" style="text-align:left; font-family:'Noto Sans Thai','Sarabun',sans-serif;">รวมทั้งหมด (ภาพรวม 4 สายงาน)</th>
+        <td style="text-align:right;">${grandTotal}</td>
+        <td style="text-align:right;">${grandDone}</td>
+        <td style="text-align:right;">${grandProcure}</td>
+        <td style="text-align:right;">${grandCompleted}</td>
+        <td style="text-align:right;">${grandPending}</td>
+        <td>
+          <div class="kpi-bar-cell">
+            <div class="kpi-bar-bg">
+              <span class="fill" style="width:${Math.min(100, grandRate)}%; background:${grandPassed ? '#10B981' : '#EF4444'};"></span>
+              <span class="mark80"></span>
+            </div>
+            <span style="width:3.4rem; text-align:right; color:${grandPassed ? '#059669' : '#dc2626'};">${grandRate.toFixed(1)}%</span>
+          </div>
+        </td>
+        <td style="text-align:center;">${totalBadge}</td>
+      </tr>
+    `;
+    document.getElementById('kpiSummaryTableBody').innerHTML = tableHtml;
+
+    const computed = {
+      meta, criteria, useCutOff, streamStats, monthlyStats, drillJobs,
+      grandTotal, grandDone, grandProcure, grandPending, grandCompleted, grandRate, grandPassed,
+      carriedOutCount, carriedInCount, otherCategoryCount
+    };
+    kpiState.lastComputed = computed;
+
+    renderKpiCharts(computed);
+    renderKpiDrillTable(computed);
+  }
+
+  function renderKpiCharts(computed) {
+    if (typeof Chart === 'undefined') return;
+    const barCanvas = document.getElementById('kpiStreamBarChart');
+    const trendCanvas = document.getElementById('kpiMonthlyTrendChart');
+    if (!barCanvas || !trendCanvas) return;
+
+    const streamLabels = KPI_STREAMS.map(s => s.shortLabel);
+    const streamRates = KPI_STREAMS.map(s => Number(computed.streamStats[s.key].rate.toFixed(1)));
+    const streamColors = KPI_STREAMS.map(s => {
+      const st = computed.streamStats[s.key];
+      if (st.total === 0) return '#CBD5E1';
+      return st.passed ? '#10B981' : '#EF4444';
+    });
+
+    if (kpiState.streamChart) kpiState.streamChart.destroy();
+    kpiState.streamChart = new Chart(barCanvas, {
+      type: 'bar',
+      data: {
+        labels: streamLabels,
+        datasets: [{
+          label: 'ร้อยละความสำเร็จ (%)',
+          data: streamRates,
+          backgroundColor: streamColors,
+          borderRadius: 6,
+          maxBarThickness: 54
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#EEF2F6' } },
+          x: { grid: { display: false } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const sKey = KPI_STREAMS[ctx.dataIndex].key;
+                const st = computed.streamStats[sKey];
+                return ` ความสำเร็จ: ${st.rate.toFixed(1)}% (${st.completed}/${st.total} งาน)`;
+              }
+            }
+          }
+        }
+      },
+      plugins: [kpiTargetLinePlugin]
+    });
+
+    const mLabels = computed.monthlyStats.map(m => m.label);
+    const mTotals = computed.monthlyStats.map(m => m.total);
+    const mRates = computed.monthlyStats.map(m => {
+      const comp = m.done + (computed.criteria === 'qf' ? m.procure : 0);
+      return m.total > 0 ? Number(((comp / m.total) * 100).toFixed(1)) : null;
+    });
+
+    if (kpiState.trendChart) kpiState.trendChart.destroy();
+    kpiState.trendChart = new Chart(trendCanvas, {
+      data: {
+        labels: mLabels,
+        datasets: [
+          {
+            type: 'line',
+            label: '% ความสำเร็จรายเดือน',
+            data: mRates,
+            borderColor: '#0284C7',
+            backgroundColor: '#0284C7',
+            borderWidth: 2.5,
+            tension: 0.25,
+            spanGaps: true,
+            yAxisID: 'yPct'
+          },
+          {
+            type: 'bar',
+            label: 'จำนวนใบแจ้งซ่อม (งาน)',
+            data: mTotals,
+            backgroundColor: 'rgba(148, 163, 184, 0.35)',
+            borderRadius: 4,
+            maxBarThickness: 32,
+            yAxisID: 'yCount'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          yPct: { type: 'linear', position: 'left', beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#EEF2F6' } },
+          yCount: { type: 'linear', position: 'right', beginAtZero: true, ticks: { precision: 0 }, grid: { display: false } },
+          x: { grid: { display: false } }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } }
+        }
+      }
+    });
+  }
+
+  function renderKpiDrillTable(computed) {
+    const tbody = document.getElementById('kpiDrillTableBody');
+    if (!tbody) return;
+    const f = kpiState.drillFilter;
+    const list = computed.drillJobs.filter(item => {
+      if (f === 'all') return item.statusType !== 'carryover';
+      return item.statusType === f;
+    });
+
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">ไม่พบรายการตามตัวกรองที่เลือก</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(item => {
+      const j = item.job;
+      return `
+        <tr>
+          <td class="text-nowrap">${formatToThaiYear(j.timestamp)}</td>
+          <td class="text-nowrap fw-semibold">${item.streamLabel}</td>
+          <td>${j.department}</td>
+          <td>${j.detail}</td>
+          <td class="text-nowrap">${j.status}</td>
+          <td><span class="badge ${item.kpiBadgeClass}">${item.kpiOutcomeText}</span></td>
+          <td class="text-muted">${(j.techRemark || '-').replace(/\n/g, ' ')}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function triggerPrintKpiReport() {
+    if (!kpiState.lastComputed) renderKpiDashboard();
+    const c = kpiState.lastComputed;
+    if (!c) return;
+
+    const now = new Date();
+    const printDateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear() + 543}`;
+
+    document.getElementById('printKpiRound').textContent = c.meta.label;
+    document.getElementById('printKpiCriteria').textContent = c.criteria === 'qf'
+      ? 'นับรวมงานซ่อมแล้วเสร็จ + งานรอจัดซื้ออะไหล่/ส่งต่อหน่วยภายนอก (ตามแผน QF-MR-10-1)'
+      : 'นับเฉพาะงานที่ซ่อมหน้างานแล้วเสร็จ 100%';
+    document.getElementById('printKpiCutoff').textContent = c.useCutOff
+      ? `เปิดใช้กติกายกยอด 7 วันทำการสุดท้าย (ยกยอดไปรอบถัดไป ${c.carriedOutCount} งาน)`
+      : 'ไม่ใช้กติกายกยอดปลายงวด';
+    document.getElementById('printKpiDate').textContent = printDateStr;
+
+    let rowsHtml = '';
+    KPI_STREAMS.forEach((s, idx) => {
+      const st = c.streamStats[s.key];
+      const resTxt = st.total === 0 ? 'ไม่มีงานในรอบ' : (st.passed ? 'ผ่านเกณฑ์ (≥ 80%)' : 'ต่ำกว่าเกณฑ์ (< 80%)');
+      rowsHtml += `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${st.label}</td>
+          <td style="text-align:center;">${st.total}</td>
+          <td style="text-align:center;">${st.done}</td>
+          <td style="text-align:center;">${st.procure}</td>
+          <td style="text-align:center; font-weight:bold;">${st.completed}</td>
+          <td style="text-align:center;">${st.pending}</td>
+          <td style="text-align:center; font-weight:bold;">${st.total > 0 ? st.rate.toFixed(2) + '%' : '-'}</td>
+          <td style="text-align:center;">${resTxt}</td>
+        </tr>
+      `;
+    });
+
+    const overallTxt = c.grandTotal === 0 ? '-' : (c.grandPassed ? 'ผ่านเกณฑ์ (≥ 80%)' : 'ไม่ผ่านเกณฑ์ (< 80%)');
+    rowsHtml += `
+      <tr class="kpi-print-total">
+        <td colspan="2" style="text-align:center;">รวมทั้งหมด (ภาพรวม 4 สายงาน)</td>
+        <td style="text-align:center;">${c.grandTotal}</td>
+        <td style="text-align:center;">${c.grandDone}</td>
+        <td style="text-align:center;">${c.grandProcure}</td>
+        <td style="text-align:center;">${c.grandCompleted}</td>
+        <td style="text-align:center;">${c.grandPending}</td>
+        <td style="text-align:center;">${c.grandRate.toFixed(2)}%</td>
+        <td style="text-align:center;">${overallTxt}</td>
+      </tr>
+    `;
+    document.getElementById('printKpiTableBody').innerHTML = rowsHtml;
+
+    const noteEl = document.getElementById('printKpiFootnote');
+    noteEl.textContent = c.otherCategoryCount > 0
+      ? `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก และไม่รวมงานหมวด "อื่นๆ" จำนวน ${c.otherCategoryCount} งาน)`
+      : `หมายเหตุ: ข้อมูลดึงจากฐานข้อมูลระบบแจ้งซ่อมแซม ผรก.สวบ.ทอ. (ไม่นับรายการยกเลิก)`;
+
+    const reportDiv = document.getElementById('printableKpiReport');
+    document.body.classList.add('printing-kpi');
+    reportDiv.style.display = 'block';
+    setTimeout(() => {
+      window.print();
+      reportDiv.style.display = 'none';
+      document.body.classList.remove('printing-kpi');
+    }, 300);
+  }
+
+  // ==========================================
+  // พิมพ์ใบงานแจ้งซ่อม
+  // ==========================================
+  function triggerPrintJobCard(rowIndex) {
+    const job = allAdminJobsData.find(j => j.rowIndex === rowIndex);
+    if (!job) return;
+
+    const jobMonth = parseJobMonthYear(job.timestamp);
+    const jobMonthKey = jobMonth ? jobMonth.key : null;
+
+    const validJobs = allAdminJobsData.filter(j => {
+      if (j.status === 'ยกเลิก') return false;
+      const m = parseJobMonthYear(j.timestamp);
+      return (m ? m.key : null) === jobMonthKey;
+    }).sort((a, b) => a.rowIndex - b.rowIndex);
+    const validIndex = validJobs.findIndex(j => j.rowIndex === rowIndex);
+
+    let jobNoFormatted = "ยกเลิก"; 
+    if (validIndex !== -1) jobNoFormatted = "MT-" + String(validIndex + 1).padStart(3, '0');
+
+    document.getElementById('printJobNo').innerText = jobNoFormatted;
+    document.getElementById('printJobDate').innerText = job.timestamp ? formatToThaiYear(job.timestamp) : '-';
+    document.getElementById('printReporterName').innerText = job.reporterName || '-';
+    document.getElementById('printPhone').innerText = job.phone || '-';
+    document.getElementById('printRepairType').innerText = job.repairType || '-';
+    document.getElementById('printDetail').innerText = job.detail || '-';
+
+    let fullLoc = job.department || '';
+    let mainDept = fullLoc;
+    let subLoc = '-';
+
+    if (fullLoc.includes('(') && fullLoc.includes(')')) {
+      let parts = fullLoc.split('(');
+      mainDept = parts[0].trim();
+      subLoc = parts[1].replace(')', '').trim();
+    } else if (fullLoc.includes(' - ')) {
+      let parts = fullLoc.split(' - ');
+      mainDept = parts[0].trim();
+      subLoc = parts[1].trim();
+    }
+
+    document.getElementById('printDept').innerText = mainDept;
+    document.getElementById('printSubLocation').innerText = subLoc;
+
+    const cardDiv = document.getElementById('printableJobCard');
+    cardDiv.style.display = 'block';
+    setTimeout(() => { window.print(); cardDiv.style.display = 'none'; }, 300);
+  }
+</script>
+
+<!-- =========================================================
+     🖨️ แม่แบบใบงานแจ้งซ่อมแซม 
+     ========================================================= -->
+<div id="printableJobCard" style="display: none;">
+  <div class="job-card-box">
+    <div class="jc-head">
+      <div class="jc-page-no">1/1</div>
+      <div class="jc-title">
+        <div class="t1">ใบงานแจ้งซ่อมแซม สายงานช่างโยธา แผนกบริการ</div>
+        <div class="t2">สถาบันเวชศาสตร์การบินกองทัพอากาศ</div>
+      </div>
+    </div>
+    <table class="jc-jobno">
+      <tr><td class="k">เลขที่ใบงาน:</td><td class="v" id="printJobNo">MT-001</td></tr>
+      <tr><td class="k">วันที่รับแจ้ง:</td><td class="v" id="printJobDate">-</td></tr>
+    </table>
+    <table class="sheet-table"><colgroup><col style="width: 21.5%;"><col style="width: 78.5%;"></colgroup>
+      <tr><th class="hdr" colspan="2">[ ข้อมูลผู้แจ้งความต้องการ ]</th></tr>
+      <tr class="h-std"><td class="lbl">ชื่อ - สกุล ผู้แจ้ง:</td><td id="printReporterName">-</td></tr>
+      <tr class="h-std"><td class="lbl">เบอร์ติดต่อภายใน:</td><td id="printPhone">-</td></tr>
+      <tr class="h-std"><td class="lbl">กอง/แผนก:</td><td id="printDept">-</td></tr>
+    </table>
+    <table class="sheet-table"><colgroup><col style="width: 21.5%;"><col style="width: 78.5%;"></colgroup>
+      <tr><th class="hdr" colspan="2">[ รายละเอียดงานซ่อมแซม ]</th></tr>
+      <tr class="h-std"><td class="lbl">ประเภทงาน:</td><td id="printRepairType">-</td></tr>
+      <tr class="h-std"><td class="lbl">สถานที่:</td><td id="printSubLocation">-</td></tr>
+      <tr class="h-md"><td class="lbl">สาเหตุชำรุดเบื้องต้น:</td><td id="printDetail">-</td></tr>
+    </table>
+    <table class="sheet-table"><colgroup><col style="width: 21.5%;"><col style="width: 78.5%;"></colgroup>
+      <tr><th class="hdr" colspan="2">[ ส่วนที่ 1: ผลการดำเนินการ (สำหรับเจ้าหน้าที่ช่าง) ]</th></tr>
+      <tr class="h-std"><td class="lbl">วันที่ดำเนินแก้ไข:</td><td>วันที่ ........ เดือน .................... พ.ศ. ................</td></tr>
+      <tr class="h-lg"><td class="lbl">สถานะดำเนินงาน:</td><td class="status-list">[&nbsp;&nbsp;] ดำเนินการแล้วเสร็จ (ไม่ใช้วัสดุ)<br>[&nbsp;&nbsp;] ดำเนินการแล้วเสร็จ (ใช้วัสดุและรายงานการใช้)<br>[&nbsp;&nbsp;] ไม่สามารถซ่อมแซมได้</td></tr>
+      <tr class="h-md2"><td class="lbl">สาเหตุ / ข้อเสนอแนะ:</td><td class="dots-cell">........................................................................................................................................................................................................................................</td></tr>
+    </table>
+    <table class="sheet-table mat-table"><colgroup><col style="width: 21.5%;"><col style="width: 52%;"><col style="width: 13.25%;"><col style="width: 13.25%;"></colgroup>
+      <thead><tr><th class="hdr" colspan="4">[ ส่วนที่ 2: รายงานการใช้ วัสดุ ในการซ่อมแซม ]</th></tr><tr class="colhead"><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>หน่วย</th></tr></thead>
+      <tbody><tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td></tr><tr><td>5</td><td></td><td></td><td></td></tr></tbody>
+    </table>
+    <table class="sheet-table">
+      <tr><th class="hdr" style="height: 7.9mm;">[ ส่วนที่ 3: ประเมินความพึงพอใจการบริการ (สำหรับผู้แจ้งซ่อมหรือผู้แทน) ]</th></tr>
+      <tr style="height: 6.9mm;"><td class="sat-row" style="text-align: left;">ระดับความพึงพอใจ:<span class="opt">[&nbsp;&nbsp;] ดี</span><span class="opt">[&nbsp;&nbsp;] พอใช้</span><span class="opt last">[&nbsp;&nbsp;] ปรับปรุง</span></td></tr>
+    </table>
+    <div class="sign-row">
+      <div class="sign-block">ลงชื่อ............................................<br>หน.ผรก.สวบ.ทอ.<br>(............................................)<br>วันที่ ........ / ........ / ........</div>
+      <div class="sign-block">ลงชื่อ............................................<br>จนท.ชย.ผรก.สวบ.ทอ.<br>(............................................)<br>วันที่ ........ / ........ / ........</div>
+    </div>
+    <div class="sign-row second">
+      <div class="sign-block">ลงชื่อ............................................<br>ผู้แจ้งซ่อม/ผู้แทน<br>(............................................)<br>วันที่ ........ / ........ / ........</div>
+    </div>
+    <div class="doc-code"><div>QF-SER-09 REV.02</div><div>วันที่บังคับใช้ 06 ก.ค.2569</div></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     🖨️ แม่แบบรายงานสรุปผล KPI (แนบ QF-MR-10-1)
+     ========================================================= -->
+<div id="printableKpiReport" style="display: none;">
+  <div class="kpi-print-box">
+    <h2>รายงานสรุปผลการดำเนินงานตามตัวชี้วัด (KPI) สายงานช่างโยธา</h2>
+    <h3>แผนกบริการ สถาบันเวชศาสตร์การบินกองทัพอากาศ (เอกสารประกอบ QF-MR-10-1)</h3>
+
+    <div class="kpi-print-meta">
+      <div><strong>หน่วยงาน:</strong> ชย.ผรก.สวบ.ทอ. &nbsp;&nbsp;|&nbsp;&nbsp; <strong>เป้าหมายตัวชี้วัด:</strong> ≥ 80.00%</div>
+      <div><strong>งวดการประเมินผล:</strong> <span id="printKpiRound">-</span> &nbsp;&nbsp;|&nbsp;&nbsp; <strong>วันที่พิมพ์รายงาน:</strong> <span id="printKpiDate">-</span></div>
+      <div><strong>เกณฑ์การนับผลสำเร็จ:</strong> <span id="printKpiCriteria">-</span></div>
+      <div><strong>เงื่อนไขตัดยอดปลายงวด:</strong> <span id="printKpiCutoff">-</span></div>
+    </div>
+
+    <table class="kpi-print-table">
+      <thead>
+        <tr>
+          <th style="width: 7%;">ลำดับ</th>
+          <th style="width: 23%;">สายงาน</th>
+          <th style="width: 10%;">แจ้งซ่อมทั้งหมด</th>
+          <th style="width: 10%;">ซ่อมเสร็จ (หน้างาน)</th>
+          <th style="width: 11%;">รอจัดซื้อ / ส่งต่อ</th>
+          <th style="width: 11%;">รวมดำเนินการแล้วเสร็จ</th>
+          <th style="width: 8%;">คงค้าง</th>
+          <th style="width: 10%;">ร้อยละความสำเร็จ</th>
+          <th style="width: 10%;">ผลการประเมิน</th>
+        </tr>
+      </thead>
+      <tbody id="printKpiTableBody"></tbody>
+    </table>
+
+    <div style="font-size: 9.5pt; color: #374151; margin-bottom: 10mm;" id="printKpiFootnote"></div>
+
+    <div class="sign-row" style="margin-top: 12mm;">
+      <div class="sign-block">ลงชื่อ............................................<br>จนท.ชย.ผรก.สวบ.ทอ.<br>(............................................)<br>ผู้จัดทำรายงาน<br>วันที่ ........ / ........ / ........</div>
+      <div class="sign-block">ลงชื่อ............................................<br>หน.ผรก.สวบ.ทอ.<br>(............................................)<br>ผู้ตรวจสอบ<br>วันที่ ........ / ........ / ........</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
