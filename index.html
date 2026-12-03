@@ -626,7 +626,7 @@
           <div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <h5 class="fw-bold text-slate-900 mb-0"><i class="fa-solid fa-bullseye text-primary me-1"></i> ระบบประเมินผลตัวชี้วัด (KPI) สายงานช่างโยธา</h5>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">QF-MR-10-1 | เป้าหมาย ≥ 80%</span>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">เป้าหมาย ≥ 80%</span>
             </div>
             <div class="text-muted small mt-1" id="kpiSubtitle">ประเมินผลความสำเร็จแยกตามประเภทงาน (ไฟฟ้า, เครื่องปรับอากาศ, ประปา, อาคารสถานที่, อื่นๆ) รอบ 6 เดือน</div>
           </div>
@@ -647,7 +647,7 @@
             <div class="col-12 col-md-4 col-lg-3">
               <label class="form-label small fw-bold text-slate-700 mb-1" for="kpiCriteriaSelect"><i class="fa-solid fa-scale-balanced text-primary me-1"></i> เกณฑ์นับ "ดำเนินการแล้วเสร็จ"</label>
               <select id="kpiCriteriaSelect" class="form-select form-select-sm" onchange="renderKpiDashboard()">
-                <option value="qf">ตามแผน QF-MR-10-1 (ซ่อมเสร็จ + รอจัดซื้อ/ส่งต่อ)</option>
+                <option value="qf">(ซ่อมเสร็จ + รอจัดซื้อ/ส่งต่อ)</option>
                 <option value="strict">เฉพาะซ่อมหน้างานเสร็จ 100% (ไม่รวมรอจัดซื้อ)</option>
               </select>
             </div>
@@ -727,7 +727,7 @@
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <h6 class="fw-bold text-slate-800 mb-0" id="kpiBarChartTitle">ร้อยละความสำเร็จแยกตามประเภทงาน (เทียบเป้าหมาย 80%)</h6>
               </div>
-              <p class="small text-muted mb-3">เส้นประสีแดงแสดงเกณฑ์เป้าหมายขั้นต่ำ 80.0% ตามแบบฟอร์ม QF-MR-10-1</p>
+              <p class="small text-muted mb-3">เส้นประสีแดงแสดงเกณฑ์เป้าหมายขั้นต่ำ 80.0%</p>
               <div class="kpi-chart-box">
                 <canvas id="kpiStreamBarChart"></canvas>
               </div>
@@ -748,7 +748,7 @@
         <div class="kpi-card mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-              <h6 class="fw-bold text-slate-800 mb-0" id="kpiSummaryTableTitle">ตารางสรุปผลการดำเนินงานแยกตามประเภทงาน (สำหรับแนบ QF-MR-10-1)</h6>
+              <h6 class="fw-bold text-slate-800 mb-0" id="kpiSummaryTableTitle">ตารางสรุปผลการดำเนินงานแยกตามประเภทงาน</h6>
               <div class="small text-muted" id="kpiTableCaption"></div>
             </div>
             <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" id="kpiOtherCategoryNote" style="display:none;"></span>
